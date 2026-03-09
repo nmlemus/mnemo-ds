@@ -87,6 +87,9 @@ async def list_runs(
         MATCH (r:Run)
         OPTIONAL MATCH (r)-[:ENCOUNTERS_ERROR]->(e:Error)
         OPTIONAL MATCH (r)-[:PRODUCES_ARTIFACT]->(a:Artifact)
+        WITH r,
+             count(DISTINCT e) AS error_count,
+             count(DISTINCT a) AS artifact_count
         RETURN r.id AS run_id,
                r.project AS project,
                r.model AS model,
@@ -98,8 +101,8 @@ async def list_runs(
                toString(r.started_at) AS started_at,
                toString(r.ended_at) AS ended_at,
                r.health_score AS health_score,
-               count(DISTINCT e) AS error_count,
-               count(DISTINCT a) AS artifact_count
+               error_count,
+               artifact_count
         ORDER BY r.started_at DESC
         """,
         {},

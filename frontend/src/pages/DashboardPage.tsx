@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
 import {
   BarChart,
   Bar,
@@ -13,13 +12,7 @@ import {
   Cell,
 } from "recharts";
 import { useNavigate } from "react-router-dom";
-
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
-
-function authHeaders() {
-  const token = localStorage.getItem("token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+import api from "../api/client";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -65,30 +58,22 @@ interface ProjectRow {
 // ── Fetch helpers ──────────────────────────────────────────────────────────
 
 const fetchOverview = async (): Promise<Overview> => {
-  const { data } = await axios.get(`${API}/analytics/overview`, {
-    headers: authHeaders(),
-  });
+  const { data } = await api.get(`/analytics/overview`);
   return data;
 };
 
 const fetchTimeline = async (): Promise<TimelineRow[]> => {
-  const { data } = await axios.get(`${API}/analytics/timeline`, {
-    headers: authHeaders(),
-  });
+  const { data } = await api.get(`/analytics/timeline`);
   return data;
 };
 
 const fetchTrends = async (): Promise<Trends> => {
-  const { data } = await axios.get(`${API}/analytics/trends`, {
-    headers: authHeaders(),
-  });
+  const { data } = await api.get(`/analytics/trends`);
   return data;
 };
 
 const fetchProjects = async (): Promise<ProjectRow[]> => {
-  const { data } = await axios.get(`${API}/analytics/projects`, {
-    headers: authHeaders(),
-  });
+  const { data } = await api.get(`/analytics/projects`);
   return data;
 };
 

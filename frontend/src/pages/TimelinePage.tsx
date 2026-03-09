@@ -1,13 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
-
-function authHeaders() {
-  const token = localStorage.getItem("token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+import api from "../api/client";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -71,9 +64,7 @@ function formatDate(dateStr: string | null): string {
 // ── Fetch ──────────────────────────────────────────────────────────────────
 
 const fetchRuns = async (): Promise<RunRow[]> => {
-  const { data } = await axios.get(`${API}/ingest/runs`, {
-    headers: authHeaders(),
-  });
+  const { data } = await api.get(`/ingest/runs`);
   return data;
 };
 

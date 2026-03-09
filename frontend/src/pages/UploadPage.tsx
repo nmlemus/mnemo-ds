@@ -1,13 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useDropzone } from "react-dropzone";
-import axios from "axios";
-
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
-
-function authHeaders() {
-  const token = localStorage.getItem("token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+import api from "../api/client";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -39,9 +32,8 @@ export default function UploadPage() {
 
     const poll = async () => {
       try {
-        const { data } = await axios.get<JobStatus>(
-          `${API}/ingest/jobs/${jobId}`,
-          { headers: authHeaders() }
+        const { data } = await api.get<JobStatus>(
+          `/ingest/jobs/${jobId}`
         );
         setJobStatus(data);
 
@@ -87,17 +79,17 @@ export default function UploadPage() {
         formData.append("file", file);
         formData.append("project_name", projectName);
 
-        const { data } = await axios.post(`${API}/ingest/upload`, formData, {
+        const { data } = await api.post(`/ingest/upload`, formData, {
           headers: {
-            ...authHeaders(),
             "Content-Type": "multipart/form-data",
           },
         });
 
         setJobId(data.job_id);
       } catch (err: unknown) {
-        if (axios.isAxiosError(err) && err.response?.data?.detail) {
-          setError(err.response.data.detail);
+        const axiosErr = err as { response?: { data?: { detail?: string } } };
+        if (axiosErr.response?.data?.detail) {
+          setError(axiosErr.response.data.detail);
         } else {
           setError("Upload failed. Please try again.");
         }

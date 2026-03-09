@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
-
-interface AuthResponse {
-  token: string;
-  user: { id: string; username: string; email: string };
-}
+import api from "../api/client";
+import type { AuthResponse } from "../api/auth";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -29,17 +23,15 @@ export default function LoginPage() {
         ? { email, password, username }
         : { email, password };
 
-      const { data } = await axios.post<AuthResponse>(
-        `${API}${endpoint}`,
-        body
-      );
+      const { data } = await api.post<AuthResponse>(endpoint, body);
 
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
       navigate("/dashboard");
     } catch (err: unknown) {
-      if (axios.isAxiosError(err) && err.response?.data?.detail) {
-        setError(err.response.data.detail);
+      const axiosErr = err as { response?: { data?: { detail?: string } } };
+      if (axiosErr.response?.data?.detail) {
+        setError(axiosErr.response.data.detail);
       } else {
         setError("Something went wrong. Please try again.");
       }

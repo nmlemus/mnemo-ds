@@ -105,5 +105,9 @@ def process_file(self, file_path: str, user_id: str, project_name: str, job_id: 
         update_job("failed", error=str(e))
         raise
     finally:
-        run(close_neo4j_driver())
-        loop.close()
+        try:
+            run(close_neo4j_driver())
+        except Exception:
+            pass
+        # Don't close the loop — let it be reused by the worker process
+        # Closing it causes harmless but noisy httpx cleanup errors

@@ -13,6 +13,13 @@ from pathlib import Path
 from typing import Optional
 
 
+def _s(val, default=""):
+    """Safely convert a value to string, handling None."""
+    if val is None:
+        return default
+    return str(val)
+
+
 @dataclass
 class ParsedLLMCall:
     id: str
@@ -164,7 +171,7 @@ def parse_events_jsonl(file_path: str) -> ParsedRun:
                 run.status = "completed" if event_type == "session_end" else "paused"
 
             elif event_type == "user_message":
-                run.user_message = data.get("message", "")[:2000]
+                run.user_message = _s(data.get("message"))[:2000]
                 run.messages.append({
                     "role": "user",
                     "content": run.user_message,
@@ -221,13 +228,13 @@ def parse_events_jsonl(file_path: str) -> ParsedRun:
 
             elif event_type == "thinking":
                 if pending_llm_call:
-                    pending_llm_call.thinking = data.get("thinking", "")[:1000]
+                    pending_llm_call.thinking = _s(data.get("thinking"))[:1000]
 
             elif event_type == "plan_update":
                 plan_id = f"plan_{run.run_id[:8]}_{len(run.plans)}"
                 plan = ParsedPlan(
                     id=plan_id,
-                    raw_text=data.get("plan_text", "")[:3000],
+                    raw_text=_s(data.get("plan_text"))[:3000],
                     total_steps=data.get("total_steps", 0),
                     completed_steps=data.get("completed_steps", 0),
                 )
@@ -238,9 +245,9 @@ def parse_events_jsonl(file_path: str) -> ParsedRun:
                 code_exec = ParsedCodeExecution(
                     id=exec_id,
                     round_number=round_num,
-                    code=data.get("code", "")[:5000],
+                    code=_s(data.get("code"))[:5000],
                     success=data.get("success", True),
-                    output=data.get("output", "")[:2000],
+                    output=_s(data.get("output"))[:2000],
                     error=data.get("error", ""),
                     images_count=data.get("images_count", 0),
                     execution_time_ms=data.get("execution_time_ms", 0),
@@ -267,9 +274,9 @@ def parse_events_jsonl(file_path: str) -> ParsedRun:
                     id=tc_id,
                     round_number=round_num,
                     tool_name=data.get("tool_name", ""),
-                    arguments_summary=str(data.get("arguments", ""))[:500],
+                    arguments_summary=_s(data.get("arguments"))[:500],
                     success=data.get("success", True),
-                    result=data.get("result", "")[:500] if data.get("result") else "",
+                    result=_s(data.get("result"))[:500],
                     error=data.get("error", ""),
                     execution_time_ms=data.get("execution_time_ms", 0),
                 )
@@ -292,7 +299,7 @@ def parse_events_jsonl(file_path: str) -> ParsedRun:
 
             elif event_type == "answer":
                 run.answer = {
-                    "text": data.get("answer", "")[:3000],
+                    "text": _s(data.get("answer"))[:3000],
                     "accepted": data.get("accepted", True),
                     "rejection_reason": data.get("rejection_reason", ""),
                 }
@@ -302,8 +309,8 @@ def parse_events_jsonl(file_path: str) -> ParsedRun:
                 run.errors.append(ParsedError(
                     id=err_id,
                     error_type=data.get("error_type", "Unknown"),
-                    message=data.get("error", "")[:500],
-                    traceback=data.get("traceback", "")[:2000],
+                    message=_s(data.get("error"))[:500],
+                    traceback=_s(data.get("traceback"))[:2000],
                     round_number=round_num,
                 ))
 
